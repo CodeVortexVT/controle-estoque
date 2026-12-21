@@ -1,8 +1,8 @@
 package io.github.codevortexvt;
 
 
-import io.github.codevortexvt.model.Estoque;
-import io.github.codevortexvt.model.Produto;
+import io.github.codevortexvt.persistence.Estoque;
+import io.github.codevortexvt.model.Product;
 
 import java.util.List;
 
@@ -17,16 +17,16 @@ public class Main {
 
     void main() {
         IO.println(BANNER);
-        estoque.add(new Produto("Arroz 5kg", 26.79, 20));
-        estoque.add(new Produto("Guaraná Amazonas 2 L", 5.69, 12));
-        estoque.add(new Produto("Filé de Peito 1 Kg", 18.95, 20));
+        estoque.add(new Product("Arroz 5kg", 26.79, 20));
+        estoque.add(new Product("Guaraná Amazonas 2 L", 5.69, 12));
+        estoque.add(new Product("Filé de Peito 1 Kg", 18.95, 20));
 
         while (true) {
             IO.println("Escolha uma opção:");
             IO.println("1 - Cadastrar novo produto");
-            List<Produto> produtos = estoque.getAll();
-            for (int i = 0; i < produtos.size(); i++) {
-                IO.println((i + 2) + " - " + produtos.get(i).getName());   // products start at 2
+            List<Product> products = estoque.getAll();
+            for (int i = 0; i < products.size(); i++) {
+                IO.println((i + 2) + " - " + products.get(i).getName());   // products start at 2
             }
 
             int choice;
@@ -45,14 +45,14 @@ public class Main {
                 continue;
             }
 
-            int lastOption = produtos.size() + 1;
+            int lastOption = products.size() + 1;
             if (choice < 0 || choice > lastOption) {
                 IO.println("Opção inválida. Escolha de 0 a " + lastOption + ".\n");
                 continue;
             }
 
-            Produto produto = estoque.findByNumber(choice - 1);   // menu option 2 = product 1
-            IO.println(produto);
+            Product product = estoque.findByNumber(choice - 1);   // menu option 2 = product 1
+            IO.println(product);
             int methodChoice = -1;
             while (methodChoice != 0) {
                 try {
@@ -65,8 +65,8 @@ public class Main {
                     case 1:
                         try {
                             int quantity = Integer.parseInt(IO.readln("Digite a quantidade a ser adicionada ao estoque: ").trim());
-                            produto.addProducts(quantity);
-                            IO.println(produto);
+                            product.addProducts(quantity);
+                            IO.println(product);
                         } catch (NumberFormatException e) {
                             IO.println("Digite um número inteiro. (Exemplo: 5)");
                         } catch (IllegalArgumentException e) {
@@ -76,8 +76,8 @@ public class Main {
                     case 2:
                         try {
                             int quantity = Integer.parseInt(IO.readln("Digite a quantidade a ser removida do estoque: ").trim());
-                            produto.removeProducts(quantity);
-                            IO.println(produto);
+                            product.removeProducts(quantity);
+                            IO.println(product);
                         } catch (NumberFormatException e) {
                             IO.println("Digite um número inteiro. (Exemplo: 5)");
                         } catch (IllegalArgumentException e) {
@@ -87,8 +87,8 @@ public class Main {
                     case 3:
                         try {
                             double price = Double.parseDouble(IO.readln("Digite o novo preço do produto: ").trim().replace(',', '.'));
-                            produto.changePrice(price);
-                            IO.println(produto);
+                            product.changePrice(price);
+                            IO.println(product);
                         } catch (NumberFormatException e) {
                             IO.println("Digite um número. (Exemplo: 12,99)");
                         } catch (IllegalArgumentException e) {
@@ -125,10 +125,10 @@ public class Main {
         }
 
         try {
-            Produto produto = new Produto(name, price, quantity);
-            estoque.add(produto);
+            Product product = new Product(name, price, quantity);
+            estoque.add(product);
             IO.println("\nProduto cadastrado com sucesso!");
-            IO.println(produto + "\n");
+            IO.println(product + "\n");
         } catch (IllegalArgumentException e) {
             IO.println(e.getMessage() + "\n");
         }

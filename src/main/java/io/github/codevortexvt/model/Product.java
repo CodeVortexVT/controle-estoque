@@ -1,12 +1,13 @@
 package io.github.codevortexvt.model;
 
-public class Produto {
+public class Product {
 
+    private final int id;
     private final String name;
     private double price;
     private int quantity;
 
-    public Produto(String name, double price, int quantity) {
+    public Product(int id, String name, double price, int quantity) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Nome inválido. Informe o nome do produto.");
         }
@@ -16,6 +17,7 @@ public class Produto {
         if (quantity < 0) {
             throw new IllegalArgumentException("Quantidade inválida. Informe zero ou mais.");
         }
+        this.id = id;
         this.name = name;
         this.price = price;
         this.quantity = quantity;
@@ -25,7 +27,7 @@ public class Produto {
         return "Produto: %s\nPreço: R$ %.2f\nQuantidade: %d\nValor total em estoque: R$ %.2f".formatted(name, price, quantity, totalValueInStock());
     }
 
-    public Produto(String name){
+    public Product(String name){
         this(name, 0.0,0);
     }
 
@@ -63,5 +65,13 @@ public class Produto {
     }
     public String getName(){
         return name;
+    }
+
+    public double getPrice(){
+        return price;
+    }
+
+    public int getQuantity(){
+        return quantity;
     }
 }
