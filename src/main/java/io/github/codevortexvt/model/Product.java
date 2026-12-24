@@ -3,7 +3,7 @@ package io.github.codevortexvt.model;
 public class Product {
 
     private final int id;
-    private final String name;
+    private String name;
     private double price;
     private int quantity;
 
@@ -62,6 +62,10 @@ public class Product {
             throw new IllegalArgumentException("Preço inválido. Informe um valor igual ou maior que zero.");
         }
         this.price = price;
+    }
+
+    public int getId(){
+        return id;
     }
     public String getName(){
         return name;
