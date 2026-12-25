@@ -1,10 +1,13 @@
 package io.github.codevortexvt;
 
-
-import io.github.codevortexvt.persistence.Estoque;
+import io.github.codevortexvt.persistence.Inventory;
 import io.github.codevortexvt.model.Product;
+import io.github.codevortexvt.model.ProductNotFoundException;
+import io.github.codevortexvt.persistence.Inventory;
+import io.github.codevortexvt.service.InventoryService;
 
 import java.util.List;
+import java.sql.SQLException;
 
 public class Main {
     private static final String BANNER = """
@@ -13,124 +16,91 @@ public class Main {
                             Bem-vindo!
         ==================================================
         """;
-    private final Estoque estoque = new Estoque();
+    private final InventoryService stock = new InventoryService(new Inventory("controle-estoque.db"));
+
+    private int readInt(String prompt){
+        while (true){
+            try{
+                return Integer.parseInt(IO.readln(prompt).trim());
+            } catch (NumberFormatException e){
+                IO.println("Digite número inteiro.");
+            }
+        }
+    }
+
+    private double readDouble(String prompt){
+        while (true){
+            try{
+                return Double.parseDouble(IO.readln().trim().replace(",","."));
+            } catch (NumberFormatException e){
+                IO.println("Digite um número válido. Ex: 12,50");
+            }
+        }
+    }
+
+    private void register() throws SQLException{
+        String product_name = IO.readln("Digite o nome do produto: ");
+        double price = readDouble("Digite o preço do produto: R$");
+        int quantity = readInt("Digite a quantidade do produto em estoque: ");
+        Product new_product = stock.register(product_name, price, quantity);
+        IO.println("Produto: " + new_product + " (id " + new_product.getId() + ")");
+    }
+
+    private void listAllProducts() throws SQLException{
+        List<Product> products = stock.searchAll();
+        if (products.isEmpty()) {
+            IO.println("Nenhum produto cadastrado.");
+            return;
+        }
+        for (Product product : products){
+            IO.println("ID: " + product.getId() + "\n" + product);
+        }
+    }
+
+    private void changePrice() throws SQLException{
+        Product product = stock.searchById(readInt("Digite o ID do produto: "));
+        IO.println(product);
+        double newPrice = readDouble("Digite o novo preço para o produto: R$ ");
+        Product updatedProduct = stock.updatePrice(product.getId(), newPrice);
+        IO.println("Preço alterado!\n" + updatedProduct);
+    }
+
+    private void addQuantity() throws SQLException{
+        Product product = stock.searchById(readInt("Digite o ID do produto: "));
+        IO.println(product);
+        int Quantity = readInt("Digite o valor a adicionar: ");
+        Product updatedProduct = stock.addQuantity(product.getId(), Quantity);
+        IO.println(Quantity + " unidades adicionadas.\n" + updatedProduct);
+    }
+
+    private void removeQuantity() throws SQLException{
+        Product product = stock.searchById(readInt("Digite o ID do produto: "));
+        IO.println(product);
+        int Quantity = readInt("Digite o valor a retirar: ");
+        Product updateProduct = stock.removeQuantity(product.getId(), Quantity);
+        IO.println(Quantity + " unidades removidas\n" + updateProduct);
+    }
+
+    private void deleteProduct() throws SQLException{
+        int id = readInt("Digite o id do produto: "));
+        IO.println(stock.searchById(id));
+        String escolha = IO.readln("Tem certeza que dejesa excluir o produto acima? (sim/nao)").trim();
+        if(escolha.equalsIgnoreCase("sim")){
+            Product deleted = stock.deleteProduct(id);
+            IO.println("Produto: " + deleted.getName() + " excluído.");
+        } else if (escolha.equalsIgnoreCase("nao")){
+            IO.println("Operação cancelada. Retornando ao menu inicial.");
+        } else{
+            IO.println("Opção não válida. Retornando ao menu inicial");
+
+        }
+    }
+
+    private void listProducts() throws SQLException{
+        IO.println(stock.searchAll());
+    }
 
     void main() {
         IO.println(BANNER);
-        estoque.add(new Product("Arroz 5kg", 26.79, 20));
-        estoque.add(new Product("Guaraná Amazonas 2 L", 5.69, 12));
-        estoque.add(new Product("Filé de Peito 1 Kg", 18.95, 20));
 
-        while (true) {
-            IO.println("Escolha uma opção:");
-            IO.println("1 - Cadastrar novo produto");
-            List<Product> products = estoque.getAll();
-            for (int i = 0; i < products.size(); i++) {
-                IO.println((i + 2) + " - " + products.get(i).getName());   // products start at 2
-            }
-
-            int choice;
-            try {
-                choice = Integer.parseInt(IO.readln("0 - Sair\n").trim());
-            } catch (NumberFormatException e) {
-                IO.println("Digite apenas o número da opção.\n");
-                continue;
-            }
-
-            if (choice == 0) {
-                break;
-            }
-            if (choice == 1) {
-                cadastrarProduto();
-                continue;
-            }
-
-            int lastOption = products.size() + 1;
-            if (choice < 0 || choice > lastOption) {
-                IO.println("Opção inválida. Escolha de 0 a " + lastOption + ".\n");
-                continue;
-            }
-
-            Product product = estoque.findByNumber(choice - 1);   // menu option 2 = product 1
-            IO.println(product);
-            int methodChoice = -1;
-            while (methodChoice != 0) {
-                try {
-                    methodChoice = Integer.parseInt(IO.readln("\nDigite o número da opção:\n1 - Adicionar produtos ao estoque\n2 - Remover produtos do estoque\n3 - Alterar preço\n0 - Sair\n").trim());
-                } catch (NumberFormatException e) {
-                    IO.println("Digite apenas o número da opção.");
-                    continue;
-                }
-                switch (methodChoice) {
-                    case 1:
-                        try {
-                            int quantity = Integer.parseInt(IO.readln("Digite a quantidade a ser adicionada ao estoque: ").trim());
-                            product.addProducts(quantity);
-                            IO.println(product);
-                        } catch (NumberFormatException e) {
-                            IO.println("Digite um número inteiro. (Exemplo: 5)");
-                        } catch (IllegalArgumentException e) {
-                            IO.println(e.getMessage());
-                        }
-                        break;
-                    case 2:
-                        try {
-                            int quantity = Integer.parseInt(IO.readln("Digite a quantidade a ser removida do estoque: ").trim());
-                            product.removeProducts(quantity);
-                            IO.println(product);
-                        } catch (NumberFormatException e) {
-                            IO.println("Digite um número inteiro. (Exemplo: 5)");
-                        } catch (IllegalArgumentException e) {
-                            IO.println(e.getMessage());
-                        }
-                        break;
-                    case 3:
-                        try {
-                            double price = Double.parseDouble(IO.readln("Digite o novo preço do produto: ").trim().replace(',', '.'));
-                            product.changePrice(price);
-                            IO.println(product);
-                        } catch (NumberFormatException e) {
-                            IO.println("Digite um número. (Exemplo: 12,99)");
-                        } catch (IllegalArgumentException e) {
-                            IO.println(e.getMessage());
-                        }
-                        break;
-                    case 0:
-                        break;
-                    default:
-                        IO.println("Opção inválida!");
-                        break;
-                }
-            }
-        }
-    }
-
-    private void cadastrarProduto() {
-        String name = IO.readln("Nome do produto: ").trim();
-
-        double price;
-        try {
-            price = Double.parseDouble(IO.readln("Preço: ").trim().replace(',', '.'));
-        } catch (NumberFormatException e) {
-            IO.println("Preço inválido. Digite um número, por exemplo 12,99.\n");
-            return;
-        }
-
-        int quantity;
-        try {
-            quantity = Integer.parseInt(IO.readln("Quantidade em estoque: ").trim());
-        } catch (NumberFormatException e) {
-            IO.println("Quantidade inválida. Digite um número inteiro, por exemplo 5.\n");
-            return;
-        }
-
-        try {
-            Product product = new Product(name, price, quantity);
-            estoque.add(product);
-            IO.println("\nProduto cadastrado com sucesso!");
-            IO.println(product + "\n");
-        } catch (IllegalArgumentException e) {
-            IO.println(e.getMessage() + "\n");
-        }
-    }
 }

@@ -47,6 +47,13 @@ public class InventoryService {
         return product;
     }
 
+    public Product removeQuantity(int id, int quantity) throws SQLException{
+        Product product = searchById(id);
+        product.removeProducts(quantity);
+        repository.update(product);
+        return product;
+    }
+
     public Product deleteProduct(int id) throws SQLException{
         Product product = searchById(id);
         repository.delete(product);
