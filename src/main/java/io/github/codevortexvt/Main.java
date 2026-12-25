@@ -3,7 +3,6 @@ package io.github.codevortexvt;
 import io.github.codevortexvt.persistence.Inventory;
 import io.github.codevortexvt.model.Product;
 import io.github.codevortexvt.model.ProductNotFoundException;
-import io.github.codevortexvt.persistence.Inventory;
 import io.github.codevortexvt.service.InventoryService;
 
 import java.util.List;
@@ -16,6 +15,18 @@ public class Main {
                             Bem-vindo!
         ==================================================
         """;
+
+    private static final String MENU = """
+            1 - Listar todos os produtos
+            2 - Procurar produto pelo id
+            3 - Cadastrar produto
+            4 - Alterar preço do produto
+            5 - Adicionar estoque de produto
+            6 - Remover estoque de produto
+            7 - Deletar produto
+            8 - Mostrar valor total do estoque
+            0 - Sair
+            """;
     private final InventoryService stock = new InventoryService(new Inventory("controle-estoque.db"));
 
     private int readInt(String prompt){
@@ -31,7 +42,7 @@ public class Main {
     private double readDouble(String prompt){
         while (true){
             try{
-                return Double.parseDouble(IO.readln().trim().replace(",","."));
+                return Double.parseDouble(IO.readln(prompt).trim().replace(",","."));
             } catch (NumberFormatException e){
                 IO.println("Digite um número válido. Ex: 12,50");
             }
@@ -43,7 +54,7 @@ public class Main {
         double price = readDouble("Digite o preço do produto: R$");
         int quantity = readInt("Digite a quantidade do produto em estoque: ");
         Product new_product = stock.register(product_name, price, quantity);
-        IO.println("Produto: " + new_product + " (id " + new_product.getId() + ")");
+        IO.println("(id " + new_product.getId() + ")" + new_product);
     }
 
     private void listAllProducts() throws SQLException{
@@ -82,7 +93,7 @@ public class Main {
     }
 
     private void deleteProduct() throws SQLException{
-        int id = readInt("Digite o id do produto: "));
+        int id = readInt("Digite o id do produto: ");
         IO.println(stock.searchById(id));
         String escolha = IO.readln("Tem certeza que dejesa excluir o produto acima? (sim/nao)").trim();
         if(escolha.equalsIgnoreCase("sim")){
@@ -96,11 +107,48 @@ public class Main {
         }
     }
 
-    private void listProducts() throws SQLException{
-        IO.println(stock.searchAll());
+    private void selectProduct() throws SQLException{
+        int id = Integer.parseInt(IO.readln("Digite o id do produto: "));
+        IO.println(stock.searchById(id));
+    }
+
+    private void totalValueInStock() throws SQLException{
+        IO.println("Valor total em estoque: R$ " + stock.totalValueInStock());
     }
 
     void main() {
+        try {
+            stock.start();
+        } catch (SQLException e){
+            IO.println("Não foi possível se conectar ao Banco de dados: " + e.getMessage());
+        }
+
         IO.println(BANNER);
 
+        while (true){
+            IO.println(MENU);
+            int option = readInt("Escolha uma das opções acima: ");
+
+            if(option == 0){
+                break;
+            }
+        try{
+            switch (option){
+                case 1 -> listAllProducts();
+                case 2 -> selectProduct();
+                case 3 -> register();
+                case 4 -> changePrice();
+                case 5 -> addQuantity();
+                case 6 -> removeQuantity();
+                case 7 -> deleteProduct();
+                case 8 -> totalValueInStock();
+                default -> IO.println("Opção inválida");
+            }
+        } catch (ProductNotFoundException | IllegalArgumentException e){
+                IO.println(e.getMessage());
+        } catch(SQLException e){
+            IO.println("Erro no banco de dados: " + e.getMessage());
+        }
+        }
+    }
 }

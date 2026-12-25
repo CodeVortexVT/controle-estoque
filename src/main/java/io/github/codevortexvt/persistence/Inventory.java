@@ -25,9 +25,9 @@ public class Inventory {
         String sql = """
                 CREATE TABLE IF NOT EXISTS inventory (
                 id INTEGER PRIMARY KEY,
-                name_product STRING NOT NULL,
-                price REAL NOT NULL CHECK (preco >= 0),
-                qty INTEGER NOT NULL DEFAULT 0 CHECK (qtd >= 0)
+                name TEXT NOT NULL,
+                price REAL NOT NULL CHECK (price >= 0),
+                quantity INTEGER NOT NULL DEFAULT 0 CHECK (quantity >= 0))
                 """;
         try (Connection conn = connect();
              Statement stmt = conn.createStatement()) {
@@ -36,7 +36,7 @@ public class Inventory {
     }
 
     public Product insert(Product product) throws SQLException {
-        String sql = "INSERT INTO inventory(name_product, price, qty) VALUES (?,?,?)";
+        String sql = "INSERT INTO inventory(name, price, quantity) VALUES (?,?,?)";
         try (Connection conn = connect();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, product.getName());
@@ -63,6 +63,7 @@ public class Inventory {
             ps.setString(1, product.getName());
             ps.setDouble(2, product.getPrice());
             ps.setInt(3, product.getQuantity());
+            ps.setInt(4, product.getId());
             ps.executeUpdate();
         }
     }
@@ -82,7 +83,7 @@ public class Inventory {
     }
 
     public Optional<Product> selectById(int id) throws SQLException {
-        String sql = "SELECT name, price, quantity FROM inventory WHERE id = ?";
+        String sql = "SELECT id, name, price, quantity FROM inventory WHERE id = ?";
         try (Connection conn = connect();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, id);
@@ -93,7 +94,7 @@ public class Inventory {
     }
 
     public List<Product> selectAll() throws SQLException {
-        String sql = "Select name, price, quantity FROM inventory";
+        String sql = "Select id, name, price, quantity FROM inventory";
         List<Product> products = new ArrayList<>();
         try (Connection conn = connect();
              Statement stmt = conn.createStatement();
