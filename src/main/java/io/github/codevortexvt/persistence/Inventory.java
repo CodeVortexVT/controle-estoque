@@ -7,6 +7,7 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
 
 public class Inventory {
 
@@ -112,14 +113,5 @@ public class Inventory {
                 rs.getDouble("price"),
                 rs.getInt("quantity")
         );
-    }
-
-    public double totalValueInStock() throws SQLException{
-        String sql = "SELECT COALESCE(SUM(price * quantity), 0) AS total_value FROM inventory";
-        try(Connection conn = connect();
-            Statement stmt = conn.createStatement();
-            ResultSet rs = stmt.executeQuery(sql)){
-            return rs.next() ? rs.getDouble("total_value") : 0.0;
-        }
     }
 }
