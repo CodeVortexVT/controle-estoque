@@ -1,7 +1,7 @@
 package io.github.codevortexvt.model;
 
 public class Product {
-
+    private static final int NO_ID = 0;
     private final int id;
     private String name;
     private double price;
@@ -27,8 +27,8 @@ public class Product {
         return "Produto: %s\nPreço: R$ %.2f\nQuantidade: %d\nValor total em estoque: R$ %.2f".formatted(name, price, quantity, totalValueInStock());
     }
 
-    public Product(String name){
-        this(name, 0.0,0);
+    public Product(String name, double price, int quantity){
+        this(NO_ID, name, price, quantity);
     }
 
     public double totalValueInStock(){
